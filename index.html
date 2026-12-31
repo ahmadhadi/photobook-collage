@@ -15,21 +15,32 @@ body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--in
 button,select,input{font:inherit;color:inherit}
 button,select,input[type=number]{min-height:40px;border:1px solid #b9c4bf;border-radius:6px;background:#fff;padding:0 12px}
 button{cursor:pointer}
-button:hover{border-color:var(--ink)}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--ink)}}
 button:disabled{opacity:.45;cursor:default}
 button.main{background:var(--accent);border-color:var(--accent);font-weight:650}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button[hidden]{display:none}
+svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button.icon{width:40px;padding:0;flex:none}
+button[aria-pressed=true],button[aria-expanded=true]{background:#fdf1c8;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#tip{position:fixed;z-index:20;background:#10221c;color:#fff;font-size:13px;line-height:1.3;padding:4px 8px;border-radius:6px;pointer-events:none;border:1px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.25);max-width:min(240px,90vw);width:max-content}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:3px solid #5aa9ff;outline-offset:2px}
-header{background:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;position:sticky;top:0;z-index:5}
+header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.12)}
 header label{display:grid;gap:2px;font-size:13px}
 header input[type=number]{width:84px}
-.push{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
-#msg{flex-basis:100%;font-size:14px;margin:0}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
+.push{margin-inline-start:auto;display:flex;gap:8px}
+.panel{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;padding:8px 16px 12px;border-top:1px solid #dde5e1;max-height:45vh;overflow:auto;overscroll-behavior:contain}
+.panel[hidden]{display:none}
+#msg{font-size:13px;margin:0;padding:4px 16px 8px}
 #msg.bad{color:#a32111;font-weight:600}
 main{padding:20px 16px 60px;display:grid;gap:28px;justify-content:center}
 .wrap{width:calc(297*var(--u))}
 .bar{color:#fff;display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .bar b{margin-inline-end:auto}
-.bar button,.ctl button{min-height:36px;padding:0 10px;font-size:14px;color:var(--ink)}
+.bar button,.ctl button{min-height:36px;font-size:14px;color:var(--ink)}
+.bar button.icon,.ctl button.icon{width:36px}
 .sheet{position:relative;width:calc(297*var(--u));height:calc(210*var(--u));background:#fff;overflow:hidden}
 .slot,.slot img,.cut,.dim{position:absolute}
 .slot{overflow:hidden;background:#e3e9e6}
@@ -46,6 +57,7 @@ main{padding:20px 16px 60px;display:grid;gap:28px;justify-content:center}
 .ctl{color:#fff;font-size:14px;min-width:0;display:grid;gap:8px;align-content:start}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .row label{display:flex;gap:6px;align-items:center}
+.row>svg.ic{opacity:.85}
 .row select{min-height:36px;color:var(--ink);padding:0 6px}
 .row input[type=range]{flex:1 1 90px;min-width:80px;accent-color:var(--accent)}
 .lay{position:relative;width:40px;height:52px;min-height:0!important;padding:0!important;flex:none}
@@ -54,14 +66,16 @@ main{padding:20px 16px 60px;display:grid;gap:28px;justify-content:center}
 .lay[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .lay[aria-pressed=true] i{background:var(--ink)}
 .stage{position:relative}
-#proj{background:#163f35;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-#proj button,#proj input{color:var(--ink)}
-#proj label{display:flex;gap:8px;align-items:center}
-#proj input{min-height:40px;border:1px solid #b9c4bf;border-radius:6px;padding:0 10px;width:200px;max-width:55vw}
-#saved{font-size:14px}
+#proj{background:#163f35;color:#fff}
+#proj button{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
+@media(hover:hover){#proj button:hover{background:rgba(255,255,255,.1);border-color:#fff}}
+#proj input{min-height:40px;border:1px solid #b9c4bf;border-radius:6px;padding:0 12px;width:200px;max-width:100%;color:var(--ink)}
+#saved{font-size:13px;opacity:.9}
 #saved.bad{color:#ffd9a8;font-weight:600}
-.tools{position:absolute;z-index:4;background:#fff;color:var(--ink);border-radius:8px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:14px;width:max-content;max-width:100%}
-.tools button{min-height:36px;padding:0 10px;font-size:14px}
+.tools{position:absolute;z-index:4;background:#fff;color:var(--ink);border-radius:12px;padding:6px;border:1px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.24);font-size:14px;width:max-content;max-width:100%}
+.tools button{min-height:36px;font-size:14px}
+.tools button.icon{width:36px}
+.tools label{margin-inline-start:4px}
 .tools input[type=range]{flex:0 1 120px;accent-color:#1f5a4b}
 .tools input[type=datetime-local]{min-height:36px;border:1px solid #b9c4bf;border-radius:6px;padding:0 6px}
 .stamp{position:absolute;white-space:nowrap;line-height:1.2;pointer-events:none}
@@ -69,24 +83,24 @@ main{padding:20px 16px 60px;display:grid;gap:28px;justify-content:center}
 .stamp.black{color:#111;text-shadow:0 0 calc(.8*var(--u)) rgba(255,255,255,.8)}
 .stamp.film{color:#ff9430;font-family:"Courier New",ui-monospace,monospace;font-weight:700;text-shadow:0 0 calc(.7*var(--u)) rgba(150,40,0,.8)}
 .stamp.label{color:#111;background:#fff;padding:.15em .5em}
-.dates{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
 #tray{background:#163f35;color:#fff;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #tray[hidden]{display:none}
 #tray button{color:var(--ink)}
+#tray button.icon{width:40px}
 #tray .th{width:52px;height:52px;padding:0;background-size:cover;background-position:center}
 header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
 .add{justify-self:center}
-#lang{margin-inline-start:auto}
+#lang{margin-inline-start:auto;font-size:14px}
 /* page 1 stays on the left of the paper in both languages, so its controls stay under it */
 .ctls{direction:ltr}
 [dir=rtl] .ctl{direction:rtl}
 #test{display:none}
 .dim{font:calc(5*var(--u))/1.3 system-ui,sans-serif;text-align:center}
-@media(max-width:640px){header{position:static}.push{margin-inline-start:0}.ctls{grid-template-columns:1fr}}
+@media(max-width:640px){header{position:static}.ctls{grid-template-columns:1fr}.tb{padding:8px 12px}#proj input{flex:1;width:0;min-width:120px}#saved{order:1;flex:1 1 60%}#lang{order:2}.panel{max-height:none}#msg{padding-inline:12px}}
 @media print{
  :root{--u:1mm!important}
  body{background:none}
- header,#proj,#tray,.bar,.ctls,.add,.ask,.dpi,.tools{display:none!important}
+ header,#tray,.bar,.ctls,.add,.ask,.dpi,.tools,#tip{display:none!important}
  main{display:block;padding:0}
  .slot{background:none!important;z-index:auto!important;box-shadow:none!important}
  .sheet{break-after:page;break-inside:avoid;height:209.9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -98,22 +112,30 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
 </style>
 </head>
 <body>
-<div id="proj">
-  <label><span data-t="albumName"></span><input id="name" value="My album" maxlength="60"></label>
-  <button id="save" data-t="save"></button><button id="open" data-t="open"></button><button id="new" data-t="newAlbum"></button>
-  <span id="saved" role="status"></span>
-  <button id="lang" type="button"></button>
-</div>
 <header>
-  <button class="main" id="add" data-t="addPhotos"></button>
-  <label><span data-t="pw"></span><input type="number" id="w" value="145" min="50" max="148" step="0.5"></label>
-  <label><span data-t="ph"></span><input type="number" id="h" value="200" min="50" max="210" step="0.5"></label>
-  <label><span data-t="per"></span><select id="per"></select></label>
-  <label><span><span data-t="border"></span> <output id="bo">6</output> <span data-t="mm"></span></span><input type="range" id="b" value="6" min="0" max="30" step="0.5"></label>
-  <label><span><span data-t="gap"></span> <output id="go">3</output> <span data-t="mm"></span></span><input type="range" id="g" value="3" min="0" max="20" step="0.5"></label>
-  <label><span data-t="cut"></span><select id="cut"><option value="1" data-t="on"></option><option value="0" data-t="off"></option></select></label>
-  <div class="push"><button id="ptest" data-t="ptest"></button><button class="main" id="print" data-t="print"></button></div>
-  <div class="dates">
+  <div id="proj" class="tb">
+    <input id="name" value="My album" maxlength="60">
+    <button type="button" class="icon" id="save" data-i="save" data-l="save"></button>
+    <button type="button" class="icon" id="open" data-i="folder" data-l="open"></button>
+    <button type="button" class="icon" id="new" data-i="filePlus" data-l="newAlbum"></button>
+    <span id="saved" role="status"></span>
+    <button id="lang" type="button" data-i="globe"><span></span></button>
+  </div>
+  <div class="tb">
+    <button type="button" class="main" id="add" data-i="imagePlus"><span data-t="addPhotos"></span></button>
+    <button type="button" class="icon" id="tpage" data-i="sliders" data-l="pageSet" aria-expanded="false" aria-controls="ppage"></button>
+    <button type="button" class="icon" id="tdate" data-i="calendar" data-l="dateSet" aria-expanded="false" aria-controls="pdate"></button>
+    <div class="push"><button type="button" class="icon" id="ptest" data-i="ruler" data-l="ptest"></button><button type="button" class="main" id="print" data-i="printer"><span data-t="print"></span></button></div>
+  </div>
+  <div class="panel" id="ppage" hidden>
+    <label><span data-t="pw"></span><input type="number" id="w" value="145" min="50" max="148" step="0.5"></label>
+    <label><span data-t="ph"></span><input type="number" id="h" value="200" min="50" max="210" step="0.5"></label>
+    <label><span data-t="per"></span><select id="per"></select></label>
+    <label><span><span data-t="border"></span> <output id="bo">6</output> <span data-t="mm"></span></span><input type="range" id="b" value="6" min="0" max="30" step="0.5"></label>
+    <label><span><span data-t="gap"></span> <output id="go">3</output> <span data-t="mm"></span></span><input type="range" id="g" value="3" min="0" max="20" step="0.5"></label>
+    <label><span data-t="cut"></span><select id="cut"><option value="1" data-t="on"></option><option value="0" data-t="off"></option></select></label>
+  </div>
+  <div class="panel" id="pdate" hidden>
     <label><span data-t="which"></span><select id="src"><option value="taken" data-t="dTaken"></option><option value="mod" data-t="dMod"></option><option value="any" data-t="dAny"></option></select></label>
     <label><span data-t="dStyle"></span><select id="dfmt"></select></label>
     <label><span data-t="tStyle"></span><select id="tfmt"></select></label>
@@ -225,8 +247,42 @@ const TEXT={
  sBack:["Your last album is back. Carry on.","رجع آخر ألبوم لك. كمّل عليه."],
  sCant:["This browser cannot keep your album by itself. Use Save project before you close.","هذا المتصفح لا يحتفظ بالألبوم تلقائيًا. استخدم حفظ المشروع قبل الإغلاق."],
  myAlbum:["My album","ألبومي"],
+ pageSet:["Page settings","إعدادات الصفحة"],
+ dateSet:["Date and time","التاريخ والوقت"],
  title:["Collage pages on A4","قوالب كولاج على A4"]
 };
+/* one icon set: 24px grid, drawn with the text colour */
+const ICONS={
+ save:'M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 3v5h7V3M8 21v-7h8v7',
+ folder:'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+ filePlus:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9 14h6',
+ globe:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+ imagePlus:'M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M4 17l5-5 7 8M18 3v6M15 6h6',
+ image:'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M4 17l5-5 7 8M15 8.5h.01',
+ sliders:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4',
+ calendar:'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M4 10h16M8 3v4M16 3v4',
+ ruler:'M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3',
+ printer:'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z',
+ join:'M5 5h14v14H5zM5 12h14M12 12v7',
+ split:'M3 5h7v14H3zM14 5h7v14h-7z',
+ swapH:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
+ trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+ wand:'M4 20L15 9M13 7l4 4M19 3v4M17 5h4M8 3v3M6.500 4.500h3M20 13v3M18.500 14.500h3',
+ shuffle:'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3',
+ zoom:'M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.500 15.500L21 21',
+ whole:'M3 5h18v14H3zM8 9h8v6H8z',
+ fill:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+ rotate:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4',
+ replace:'M4 12a8 8 0 0 1 14-5M18 3v4h-4M20 12a8 8 0 0 1-14 5M6 21v-4h4',
+ eraser:'M7 20h13M4 15l9-10 7 6-8 9H8zM9 10l7 6',
+ grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+ x:'M6 6l12 12M18 6L6 18',
+ plus:'M12 5v14M5 12h14'
+};
+const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+function label(b,text){b.setAttribute('aria-label',text);b.dataset.tip=text}
+function ibtn(name,key,fn){const b=btn('',fn);b.className='icon';b.innerHTML=icon(name);label(b,T(key));return b}
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)));
 let LANG='en';
 try{LANG=localStorage.getItem('album-lang')||''}catch(e){}
 if(LANG!='ar'&&LANG!='en')LANG=/^ar/i.test(navigator.language||'')?'ar':'en';
@@ -241,7 +297,9 @@ function setLang(l){
 function applyLang(){
   const r=document.documentElement;r.lang=LANG;r.dir=LANG=='ar'?'rtl':'ltr';document.title=T('title');
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
-  const b=$('#lang');b.textContent=LANG=='ar'?'English':'العربية';b.lang=LANG=='ar'?'en':'ar';
+  document.querySelectorAll('[data-l]').forEach(e=>label(e,T(e.dataset.l)));
+  $('#name').setAttribute('aria-label',T('albumName'));
+  const b=$('#lang');b.querySelector('span').textContent=LANG=='ar'?'English':'العربية';b.lang=LANG=='ar'?'en':'ar';
   if(said)say(...said);
 }
 /* layouts: r = stacked rows, c = side-by-side columns; each part is size:how many photos */
@@ -422,15 +480,16 @@ function cuts(sheet,wide){
   add(A4W/2-t/2,0,t,oy-t); add(A4W/2-t/2,A4H-oy+t,t,oy-t);
 }
 function render(){
-  const m=$('#main');m.textContent='';
+  const m=$('#main'),was=m.contains(document.activeElement)&&document.activeElement.getAttribute('aria-label');
+  hideTip();m.textContent='';
   const lastFull=sheets.map(s=>s.pages.some(p=>p.photos.some(Boolean))).lastIndexOf(true);
   sheets.forEach((sh,n)=>{
     const full=sh.pages.some(p=>p.photos.some(Boolean));
     const wrap=el('div','wrap'+(full?'':' empty')+(n==lastFull?' last':''));
     const bar=el('div','bar');bar.append(el('b','',T('sheet',n+1)));
-    bar.append(btn(T(sh.wide?'split':'join'),()=>{sel=null;setWide(sh);render()}));
-    if(!sh.wide)bar.append(btn(T('swapPages'),()=>{sel=null;sh.pages.reverse();render()}));
-    if(sheets.length>1)bar.append(btn(T('rmSheet'),()=>{sel=null;tray.push(...sh.pages.flatMap(p=>p.photos).filter(Boolean));sheets.splice(n,1);render()}));
+    bar.append(ibtn(sh.wide?'split':'join',sh.wide?'split':'join',()=>{sel=null;setWide(sh);render()}));
+    if(!sh.wide)bar.append(ibtn('swapH','swapPages',()=>{sel=null;sh.pages.reverse();render()}));
+    if(sheets.length>1)bar.append(ibtn('trash','rmSheet',()=>{sel=null;tray.push(...sh.pages.flatMap(p=>p.photos).filter(Boolean));sheets.splice(n,1);render()}));
     const sheet=el('div','sheet'),stage=el('div','stage'),ctls=el('div','ctls'+(sh.wide?' one':''));
     let tools=null;
     sh.pages.forEach((pg,i)=>{
@@ -466,18 +525,22 @@ function render(){
     });
     cuts(sheet);stage.append(sheet);if(tools)stage.append(tools);wrap.append(bar,stage,ctls);m.append(wrap);
   });
-  const a=btn(T('addSheet'),()=>{sheets.push(newSheet());render()});a.className='add';m.append(a);
+  const a=btn('',()=>{sheets.push(newSheet());render()});a.className='add';a.innerHTML=icon('plus');a.append(el('span','',T('addSheet')));m.append(a);
   drawTray();status();float();
+  if(was)[...m.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')==was)?.focus({preventScroll:true});
 }
 function pageControls(sh,i,name){
   const pg=sh.pages[i],c=el('div','ctl'),n=pg.photos.length,r1=el('div','row'),r2=el('div','row');
-  const lab=el('label','',T('photos')),s=el('select');
+  const lab=el('label'),s=el('select');
+  lab.innerHTML=icon('grid');lab.dataset.tip=T('photos');
   for(let q=1;q<=9;q++)s.add(new Option(q,q,false,q==n));
   s.setAttribute('aria-label',T('aCount',name));
   s.onchange=()=>{sel=null;pg.auto=false;setCount(sh,i,+s.value);render()};
   lab.append(s);
-  r1.append(lab,btn(T('best'),()=>{sel=null;bestFit(sh,i);render()}),
-    btn(T('shuffle'),()=>{sel=null;const a=pg.photos;for(let q=a.length-1;q>0;q--){const r=Math.random()*(q+1)|0;[a[q],a[r]]=[a[r],a[q]]}a.forEach(reset);render()}));
+  const best=ibtn('wand','best',()=>{sel=null;bestFit(sh,i);render()}),
+    mix=ibtn('shuffle','shuffle',()=>{sel=null;const a=pg.photos;for(let q=a.length-1;q>0;q--){const r=Math.random()*(q+1)|0;[a[q],a[r]]=[a[r],a[q]]}a.forEach(reset);render()});
+  label(best,T('best')+' — '+name);best.dataset.tip=T('best');label(mix,T('shuffle')+' — '+name);mix.dataset.tip=T('shuffle');
+  r1.append(lab,best,mix);
   SPECS[n].forEach((spec,q)=>{
     const b=btn('',()=>{pg.auto=false;pg.spec=spec;pg.photos.forEach(reset);render()},T('aLayout',q+1,SPECS[n].length,name));
     b.className='lay'+(sh.wide?' w':'');b.setAttribute('aria-pressed',spec==pg.spec);
@@ -491,22 +554,24 @@ function pageControls(sh,i,name){
 function photoTools(sh,i,j,p,upd,slot){
   const pg=sh.pages[i],r=el('div','tools row');r.slot_=slot;
   r.setAttribute('role','toolbar');r.setAttribute('aria-label',T('aSel'));
-  if(swapping){r.append(T('swapHint'),btn(T('swapCancel'),()=>{swapping=false;render()}));return r}
+  if(swapping){r.append(T('swapHint'),ibtn('x','swapCancel',()=>{swapping=false;render()}));return r}
   const z=el('input');
   z.type='range';z.min=1;z.max=4;z.step=.01;z.value=p.zoom;z.setAttribute('aria-label',T('zoom'));
   z.oninput=()=>{p.zoom=+z.value;upd()};
-  r.append(T('zoom'),z,btn(T(p.fill?'whole':'fill'),()=>{p.fill=!p.fill;reset(p);render()}),
-    btn(T('rotate'),()=>{p.rot=(p.rot+90)%360;reset(p);render()}),
-    btn(T('swap'),()=>{swapping=true;render()}),
-    btn(T('replace'),()=>{target={pg,j};$('#file').click()}),
-    btn(T('remove'),()=>{sel=null;if(pg.auto&&pg.photos.length>1){pg.photos.splice(j,1);pg.spec=SPECS[pg.photos.length][0];bestFit(sh,i)}else pg.photos[j]=null;render()}),
-    btn(T('close'),()=>{sel=null;render()}));
+  const zi=el('label');zi.innerHTML=icon('zoom');zi.dataset.tip=T('zoom');zi.append(z);
+  r.append(zi,ibtn(p.fill?'whole':'fill',p.fill?'whole':'fill',()=>{p.fill=!p.fill;reset(p);render()}),
+    ibtn('rotate','rotate',()=>{p.rot=(p.rot+90)%360;reset(p);render()}),
+    ibtn('swapH','swap',()=>{swapping=true;render()}),
+    ibtn('replace','replace',()=>{target={pg,j};$('#file').click()}),
+    ibtn('trash','remove',()=>{sel=null;if(pg.auto&&pg.photos.length>1){pg.photos.splice(j,1);pg.spec=SPECS[pg.photos.length][0];bestFit(sh,i)}else pg.photos[j]=null;render()}),
+    ibtn('x','close',()=>{sel=null;render()}));
   if(DF||TF){
     const key=dateKey(p),d=p[key],lab=el('label','',T(key=='mod'?'modified':'taken')),t=el('input');t.type='datetime-local';t.step=1;
     if(d)t.value=`${String(d.y).padStart(4,'0')}-${z2(d.mo)}-${z2(d.d)}T${z2(d.h)}:${z2(d.mi)}:${z2(d.s)}`;
     t.onchange=()=>{p[key]=parseDate(t.value);upd();status()};
-    const h=el('label','',T('showDate')),c=el('input');c.type='checkbox';c.checked=!p.hide;c.onchange=()=>{p.hide=!c.checked;upd();status()};
-    lab.append(t);h.prepend(c);r.append(lab,h);
+    const h=ibtn('calendar','showDate',()=>{p.hide=!p.hide;h.setAttribute('aria-pressed',!p.hide);upd();status()});
+    h.setAttribute('aria-pressed',!p.hide);
+    lab.append(t);r.append(lab,h);
   }
   return r;
 }
@@ -526,7 +591,7 @@ function drawTray(){
     if(sel){const old=sel.pg.photos[sel.j];tray.splice(q,1);if(old)tray.push(old);reset(p);sel.pg.photos[sel.j]=p}
     else pour(tray.splice(q,1));
     render()},T('aPlace',q+1));b.className='th';b.style.backgroundImage=`url(${p.url})`;t.append(b)});
-  t.append(btn(T('placeAll'),()=>{sel=null;pour(tray.splice(0));render()}),btn(T('clear'),()=>{tray=[];render()}));
+  t.append(ibtn('imagePlus','placeAll',()=>{sel=null;pour(tray.splice(0));render()}),ibtn('eraser','clear',()=>{tray=[];render()}));
 }
 function reset(p){if(p){p.x=p.y=0;p.zoom=1}}
 let note=null;
@@ -568,6 +633,27 @@ function testSheet(){
   txt(T('tryIt',mm2()),ox+W,oy+H/2,W);
 }
 function cutsAlways(add,ox,oy){add(ox-.2,0,.2,A4H);add(A4W-ox,0,.2,A4H);add(0,oy-.2,A4W,.2);add(0,A4H-oy,A4W,.2)}
+/* one settings panel open at a time */
+const PANELS={tpage:'#ppage',tdate:'#pdate'};
+function openPanel(id){
+  for(const [b,p] of Object.entries(PANELS)){const on=b==id&&$(p).hidden;$(p).hidden=!on;$('#'+b).setAttribute('aria-expanded',on)}
+  float();
+}
+for(const b in PANELS)$('#'+b).onclick=()=>openPanel(b);
+addEventListener('keydown',e=>{if(e.key!='Escape')return;hideTip();const b=Object.keys(PANELS).find(b=>!$(PANELS[b]).hidden);
+  if(b&&!sel&&!swapping){openPanel(null);$('#'+b).focus()}},true); // runs first, so one press does one thing
+/* names of icon buttons, shown on mouse hover and keyboard focus */
+const tip=el('div');tip.id='tip';tip.hidden=true;tip.setAttribute('aria-hidden','true');document.body.append(tip);
+function showTip(t){
+  tip.textContent=t.dataset.tip;tip.hidden=false;
+  const r=t.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(4,Math.min(r.left+(r.width-w)/2,document.documentElement.clientWidth-w-4))+'px';
+  tip.style.top=(r.bottom+h+6<innerHeight?r.bottom+6:r.top-h-6)+'px';
+}
+function hideTip(){tip.hidden=true}
+addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;const t=e.target.closest?.('[data-tip]');t?showTip(t):hideTip()});
+addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');t&&e.target.matches(':focus-visible')?showTip(t):hideTip()});
+addEventListener('pointerdown',hideTip);addEventListener('scroll',hideTip,{passive:true});
 $('#add').onclick=()=>{target=null;$('#file').click()};
 $('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';load(f)};
 for(let q=1;q<=9;q++)$('#per').add(new Option(q,q,false,q==PER));
