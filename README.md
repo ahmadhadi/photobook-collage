@@ -6,7 +6,7 @@ Bilingual (Arabic/English) A4 collage page maker for printed photo albums. Runs 
 
 **Open:** https://ahmadhadi.github.io/photobook-collage/
 
-- Two album pages (145 × 200 mm by default) side by side on a landscape A4 sheet
+- A4 landscape with two album pages (145 × 200 mm by default), or A4 portrait with one
 - 1 to 9 photos per page, with a choice of layouts, borders and gaps
 - Zoom, rotate, swap and replace for each photo
 - Date and time stamps (date taken or date modified)

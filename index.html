@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Collage pages on A4</title>
 <style>
-@page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
-:root{--u:2px;--ink:#16241f;--mat:#1f5a4b;--line:#2f6c5c;--accent:#f2c230}
+:root{--u:2px;--sw:297;--sh:210;--ink:#16241f;--mat:#1f5a4b;--line:#2f6c5c;--accent:#f2c230}
 html,body{margin:0}
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background-color:var(--mat);
  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
@@ -36,12 +35,12 @@ header input[type=number]{width:84px}
 #msg{font-size:13px;margin:0;padding:4px 16px 8px}
 #msg.bad{color:#a32111;font-weight:600}
 main{padding:20px 16px 60px;display:grid;gap:28px;justify-content:center}
-.wrap{width:calc(297*var(--u))}
+.wrap{width:calc(var(--sw)*var(--u))}
 .bar{color:#fff;display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .bar b{margin-inline-end:auto}
 .bar button,.ctl button{min-height:36px;font-size:14px;color:var(--ink)}
 .bar button.icon,.ctl button.icon{width:36px}
-.sheet{position:relative;width:calc(297*var(--u));height:calc(210*var(--u));background:#fff;overflow:hidden}
+.sheet{position:relative;width:calc(var(--sw)*var(--u));height:calc(var(--sh)*var(--u));background:#fff;overflow:hidden}
 .slot,.slot img,.cut,.dim{position:absolute}
 .slot{overflow:hidden;background:#e3e9e6}
 .slot.has{background:#fff;cursor:grab;touch-action:none}
@@ -103,13 +102,14 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
  header,#tray,.bar,.ctls,.add,.ask,.dpi,.tools,#tip{display:none!important}
  main{display:block;padding:0}
  .slot{background:none!important;z-index:auto!important;box-shadow:none!important}
- .sheet{break-after:page;break-inside:avoid;height:209.9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet{break-after:page;break-inside:avoid;height:calc((var(--sh) - .1)*1mm);-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .wrap.last .sheet{break-after:auto}
  .wrap.empty{display:none}
  body.testing main{display:none}
  body.testing #test{display:block;break-after:auto}
 }
 </style>
+<style id="paper">@page{size:A4 landscape;margin:0}</style>
 </head>
 <body>
 <header>
@@ -128,6 +128,7 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
     <div class="push"><button type="button" class="icon" id="ptest" data-i="ruler" data-l="ptest"></button><button type="button" class="main" id="print" data-i="printer"><span data-t="print"></span></button></div>
   </div>
   <div class="panel" id="ppage" hidden>
+    <label><span data-t="ori"></span><select id="ori"><option value="l" data-t="land"></option><option value="p" data-t="port"></option></select></label>
     <label><span data-t="pw"></span><input type="number" id="w" value="145" min="50" max="148" step="0.5"></label>
     <label><span data-t="ph"></span><input type="number" id="h" value="200" min="50" max="210" step="0.5"></label>
     <label><span data-t="per"></span><select id="per"></select></label>
@@ -151,7 +152,8 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
 <input type="file" id="pfile" accept=".album" hidden>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <script>
-const $=s=>document.querySelector(s), A4W=297, A4H=210, BLEED=2;
+const $=s=>document.querySelector(s), BLEED=2;
+let ORI='l',A4W=297,A4H=210,NP=2; // paper direction, its size in mm, album pages on one sheet
 let W=145,H=200,B=6,G=3,PER=3,tray=[],target=null,sel=null,swapping=false;
 /* ---- languages: [English, Arabic] ---- */
 const TEXT={
@@ -248,6 +250,10 @@ const TEXT={
  sCant:["This browser cannot keep your album by itself. Use Save project before you close.","هذا المتصفح لا يحتفظ بالألبوم تلقائيًا. استخدم حفظ المشروع قبل الإغلاق."],
  myAlbum:["My album","ألبومي"],
  pageSet:["Page settings","إعدادات الصفحة"],
+ ori:["Paper direction","اتجاه الورقة"],
+ land:["Landscape, 2 pages","بالعرض (صفحتان)"],
+ port:["Portrait, 1 page","بالطول (صفحة واحدة)"],
+ mReady1:["One {0} mm page on A4 portrait. Drag a photo to move it, click it for more options.","صفحة واحدة بمقاس {0} مم على ورقة A4 بالطول. اسحب الصورة لتحريكها، واضغط عليها لباقي الخيارات."],
  dateSet:["Date and time","التاريخ والوقت"],
  title:["Collage pages on A4","قوالب كولاج على A4"]
 };
@@ -319,7 +325,25 @@ function cells(spec){ // unit square rectangles
   return out;
 }
 const newPage=()=>({photos:[null],spec:SPECS[1][0],auto:true});
-function newSheet(){return{wide:false,pages:[newPage(),newPage()]}}
+function newSheet(){return{wide:false,pages:Array.from({length:NP},newPage)}}
+const maxSize=()=>ORI=='p'?[210,297]:[148,210];
+function paper(o){
+  ORI=o=='p'?'p':'l';[A4W,A4H,NP]=ORI=='p'?[210,297,1]:[297,210,2];
+  $('#paper').textContent=`@page{size:A4 ${ORI=='p'?'portrait':'landscape'};margin:0}`;
+  const r=document.documentElement.style;r.setProperty('--sw',A4W);r.setProperty('--sh',A4H);
+  [['#w',0],['#h',1]].forEach(([id,i])=>$(id).max=maxSize()[i]);
+  $('#ori').value=ORI;
+}
+/* change direction and keep every page's photos and layout */
+function turn(o){
+  const pages=sheets.flatMap(s=>s.pages).filter(p=>p.photos.some(Boolean));
+  paper(o);sel=null;swapping=false;note=null;
+  const [mw,mh]=maxSize();W=Math.min(W,mw);H=Math.min(H,mh);$('#w').value=W;$('#h').value=H;
+  sheets=[];
+  for(let i=0;i<pages.length;i+=NP){const sh=newSheet();pages.slice(i,i+NP).forEach((p,j)=>sh.pages[j]=p);sheets.push(sh)}
+  if(!sheets.length)sheets=[newSheet()];
+  scale();render();
+}
 let sheets=[newSheet()];
 const u=n=>`calc(${+n.toFixed(3)}*var(--u))`;
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e}
@@ -327,7 +351,7 @@ function btn(txt,fn,label){const b=el('button','',txt);b.type='button';b.onclick
 function put(e,x,y,w,h){Object.assign(e.style,{left:u(x),top:u(y),width:u(w),height:u(h)})}
 
 function scale(){
-  const px=Math.min(1120,document.documentElement.clientWidth-32)/A4W;
+  const px=Math.min(ORI=='p'?760:1120,document.documentElement.clientWidth-32)/A4W;
   document.documentElement.style.setProperty('--u',px+'px');
 }
 const unit=()=>parseFloat(document.documentElement.style.getPropertyValue('--u'));
@@ -398,14 +422,14 @@ function drawStamp(e,p,k,r){ // r: the part of the photo that stays after cuttin
 }
 /* where one photo sits, in mm on the sheet. edges that touch the outer cut line run past it when there is no border */
 function boxes(sh,i,spec){
-  const ox=(A4W-2*W)/2,oy=(A4H-H)/2,pw=sh.wide?2*W:W,px=sh.wide?ox:ox+i*W,e=1e-6;
+  const ox=(A4W-NP*W)/2,oy=(A4H-H)/2,pw=sh.wide?2*W:W,px=sh.wide?ox:ox+i*W,e=1e-6;
   // split the page into parts, then take half a gap off every inner side
   const fw=pw-2*B+G,fh=H-2*B+G;
   return cells(spec).map(([x,y,w,h])=>{
     let X=px+B-G/2+x*fw+G/2,Y=oy+B-G/2+y*fh+G/2,cw=w*fw-G,ch=h*fh-G;
     const o={x:X,y:Y,w:cw,h:ch,l:0,t:0,cw,ch};
     if(!B){
-      const bx=Math.min(BLEED,ox),by=Math.min(BLEED,oy),L=x<e&&(sh.wide||i==0),R=x+w>1-e&&(sh.wide||i==1),T=y<e,D=y+h>1-e;
+      const bx=Math.min(BLEED,ox),by=Math.min(BLEED,oy),L=x<e&&(sh.wide||i==0),R=x+w>1-e&&(sh.wide||i==NP-1),T=y<e,D=y+h>1-e;
       if(L){o.x-=bx;o.l=bx} if(T){o.y-=by;o.t=by}
       o.w+=(L?bx:0)+(R?bx:0);o.h+=(T?by:0)+(D?by:0);
     }
@@ -460,7 +484,7 @@ function pour(list){
     if(hit)bestFit(sh,i);
   };
   for(const sh of sheets)sh.pages.forEach((_,i)=>into(sh,i));
-  while(list.length){const sh=newSheet();sheets.push(sh);into(sh,0);into(sh,1)}
+  while(list.length){const sh=newSheet();sheets.push(sh);sh.pages.forEach((_,i)=>into(sh,i))}
 }
 function setWide(sh){
   const ph=sh.pages.flatMap(p=>p.photos).filter(Boolean);
@@ -472,12 +496,12 @@ function setWide(sh){
 }
 function cuts(sheet,wide){
   if($('#cut').value=='0')return;
-  const ox=(A4W-2*W)/2, oy=(A4H-H)/2, t=.2;
+  const ox=(A4W-NP*W)/2, oy=(A4H-H)/2, t=.2;
   const add=(x,y,w,h)=>{const c=el('div','cut');put(c,x,y,w,h);sheet.append(c)};
   // lines sit just outside the page and run to the paper edge, so a ruler can line up with them
   add(ox-t,0,t,A4H); add(A4W-ox,0,t,A4H);
   add(0,oy-t,A4W,t); add(0,A4H-oy,A4W,t);
-  add(A4W/2-t/2,0,t,oy-t); add(A4W/2-t/2,A4H-oy+t,t,oy-t);
+  if(NP==2){add(A4W/2-t/2,0,t,oy-t); add(A4W/2-t/2,A4H-oy+t,t,oy-t)}
 }
 function render(){
   const m=$('#main'),was=m.contains(document.activeElement)&&document.activeElement.getAttribute('aria-label');
@@ -487,13 +511,13 @@ function render(){
     const full=sh.pages.some(p=>p.photos.some(Boolean));
     const wrap=el('div','wrap'+(full?'':' empty')+(n==lastFull?' last':''));
     const bar=el('div','bar');bar.append(el('b','',T('sheet',n+1)));
-    bar.append(ibtn(sh.wide?'split':'join',sh.wide?'split':'join',()=>{sel=null;setWide(sh);render()}));
-    if(!sh.wide)bar.append(ibtn('swapH','swapPages',()=>{sel=null;sh.pages.reverse();render()}));
+    if(NP==2)bar.append(ibtn(sh.wide?'split':'join',sh.wide?'split':'join',()=>{sel=null;setWide(sh);render()}));
+    if(NP==2&&!sh.wide)bar.append(ibtn('swapH','swapPages',()=>{sel=null;sh.pages.reverse();render()}));
     if(sheets.length>1)bar.append(ibtn('trash','rmSheet',()=>{sel=null;tray.push(...sh.pages.flatMap(p=>p.photos).filter(Boolean));sheets.splice(n,1);render()}));
-    const sheet=el('div','sheet'),stage=el('div','stage'),ctls=el('div','ctls'+(sh.wide?' one':''));
+    const sheet=el('div','sheet'),stage=el('div','stage'),ctls=el('div','ctls'+(sh.wide||NP==1?' one':''));
     let tools=null;
     sh.pages.forEach((pg,i)=>{
-      const ks=boxes(sh,i,pg.spec),name=sh.wide?T('aSheet',n+1):T('aPage',n+1,i+1);
+      const ks=boxes(sh,i,pg.spec),name=sh.wide||NP==1?T('aSheet',n+1):T('aPage',n+1,i+1);
       pg.photos.forEach((p,j)=>{
         const k=ks[j],on=sel&&sel.pg==pg&&sel.j==j,slot=el('div','slot'+(p?' has':'')+(on?' sel':'')+(swapping?' pick':''));
         put(slot,k.x,k.y,Math.max(k.w,0),Math.max(k.h,0));
@@ -598,10 +622,10 @@ let note=null;
 function status(){
   touch();
   const miss=DF||TF?sheets.flatMap(s=>s.pages.flatMap(p=>p.photos)).filter(p=>p&&!p[dateKey(p)]&&!p.hide).length:0;
-  const ox=(A4W-2*W)/2, oy=(A4H-H)/2, e=$('#msg');
+  const ox=(A4W-NP*W)/2, oy=(A4H-H)/2, e=$('#msg');
   const tight=Math.min(ox,oy)<3;
   e.className=note||tight?'bad':'';
-  e.textContent=note?T(...note):swapping?T('mSwap'):miss?T(SRC=='mod'?'mNoMod':'mNoTaken',miss):tight?T('mTight',Math.min(ox,oy).toFixed(1)):T('mReady',mm2());
+  e.textContent=note?T(...note):swapping?T('mSwap'):miss?T(SRC=='mod'?'mNoMod':'mNoTaken',miss):tight?T('mTight',Math.min(ox,oy).toFixed(1)):T(NP==1?'mReady1':'mReady',mm2());
   $('#print').disabled=!sheets.some(s=>s.pages.some(p=>p.photos.some(Boolean)));
 }
 async function load(files){
@@ -622,15 +646,15 @@ async function load(files){
   render();
 }
 function testSheet(){
-  const t=$('#test'),ox=(A4W-2*W)/2,oy=(A4H-H)/2;t.textContent='';
+  const t=$('#test'),ox=(A4W-NP*W)/2,oy=(A4H-H)/2;t.textContent='';
   const add=(x,y,w,h)=>{const c=el('div','cut');put(c,x,y,w,h);t.append(c)};
   cutsAlways(add,ox,oy);
-  add(A4W/2-.1,oy,.2,H);
+  if(NP==2)add(A4W/2-.1,oy,.2,H);
   for(let i=0;i<=100;i++)add(ox+(W-100)/2+i-.1,oy+40,.2,i%10?3:7);
   const txt=(s,x,y,w)=>{const d=el('div','dim',s);put(d,x,y,w,20);t.append(d)};
   txt(T('ruler'),ox,oy+52,W);
   txt(mm2()+' '+T('mm'),ox,oy+H/2,W);
-  txt(T('tryIt',mm2()),ox+W,oy+H/2,W);
+  txt(T('tryIt',mm2()),NP==2?ox+W:ox,NP==2?oy+H/2:oy+H/2+14,W);
 }
 function cutsAlways(add,ox,oy){add(ox-.2,0,.2,A4H);add(A4W-ox,0,.2,A4H);add(0,oy-.2,A4W,.2);add(0,A4H-oy,A4W,.2)}
 /* one settings panel open at a time */
@@ -661,12 +685,13 @@ $('#per').onchange=e=>{ // lay every photo out again, in order
   PER=+e.target.value;sel=null;swapping=false;note=null;
   const all=sheets.flatMap(s=>s.pages.flatMap(p=>p.photos)).filter(Boolean).concat(tray);
   tray=[];sheets=[newSheet()];pour(all);render()};
-for(const [id,max] of [['w',148],['h',210]])$('#'+id).onchange=e=>{
-  const v=Math.max(50,Math.min(max,parseFloat(e.target.value)||50));e.target.value=v;
+for(const [id,i] of [['w',0],['h',1]])$('#'+id).onchange=e=>{
+  const v=Math.max(50,Math.min(maxSize()[i],parseFloat(e.target.value)||50));e.target.value=v;
   if(id=='w')W=v;else H=v;note=null;render()};
 $('#b').oninput=e=>{B=+e.target.value;$('#bo').textContent=B;render()};
 $('#g').oninput=e=>{G=+e.target.value;$('#go').textContent=G;render()};
 $('#cut').onchange=render;
+$('#ori').onchange=e=>turn(e.target.value);
 const now=new Date(),sample={y:now.getFullYear(),mo:now.getMonth()+1,d:now.getDate(),h:14,mi:5,s:9};
 DATES.forEach((f,q)=>$('#dfmt').add(new Option(f?iso(f(sample)):'',q)));
 TIMES.forEach((f,q)=>$('#tfmt').add(new Option(f?iso(f(sample)):'',q)));
@@ -694,7 +719,7 @@ const every=()=>sheets.flatMap(s=>s.pages.flatMap(p=>p.photos)).filter(Boolean).
 function snapshot(){
   const photos={};
   for(const p of every())photos[p.id]={nw:p.nw,nh:p.nh,x:p.x,y:p.y,zoom:p.zoom,rot:p.rot,fill:p.fill,date:p.date||null,mod:p.mod||null,hide:!!p.hide,type:p.blob.type,size:p.blob.size};
-  return{v:1,name:$('#name').value,W,H,B,G,PER,cut:$('#cut').value,SRC,DF,TF,LOOK,POS,SIZE,photos,tray:tray.map(p=>p.id),
+  return{v:1,name:$('#name').value,ORI,W,H,B,G,PER,cut:$('#cut').value,SRC,DF,TF,LOOK,POS,SIZE,photos,tray:tray.map(p=>p.id),
     sheets:sheets.map(s=>({wide:s.wide,pages:s.pages.map(p=>({spec:p.spec,auto:p.auto,photos:p.photos.map(q=>q&&q.id)}))}))};
 }
 function restore(o,blobs){
@@ -706,6 +731,7 @@ function restore(o,blobs){
   const old=every(),tr=o.tray.map(get).filter(Boolean);
   sheets=sh.length?sh:[newSheet()];tray=tr;sel=null;swapping=false;target=null;note=null;
   old.forEach(p=>URL.revokeObjectURL(p.url));
+  paper(o.ORI);scale();
   ({W,H,B,G,PER,SRC='taken',DF,TF,LOOK,POS,SIZE}=o);
   for(const [id,v] of Object.entries({name:o.name,w:W,h:H,b:B,g:G,per:PER,cut:o.cut,src:SRC,dfmt:DF,tfmt:TF,look:LOOK,pos:POS,size:SIZE}))$('#'+id).value=v;
   $('#bo').textContent=B;$('#go').textContent=G;$('#so').textContent=SIZE;
