@@ -30,6 +30,9 @@ header label{display:grid;gap:2px;font-size:13px}
 header input[type=number]{width:84px}
 .tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
 .push{margin-inline-start:auto;display:flex;gap:8px}
+.modes{padding-bottom:0}
+.modes button{font-size:14px}
+.panel label[hidden]{display:none}
 .panel{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;padding:8px 16px 12px;border-top:1px solid #dde5e1;max-height:45vh;overflow:auto;overscroll-behavior:contain}
 .panel[hidden]{display:none}
 #msg{font-size:13px;margin:0;padding:4px 16px 8px}
@@ -121,6 +124,11 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
     <span id="saved" role="status"></span>
     <button id="lang" type="button" data-i="globe"><span></span></button>
   </div>
+  <div class="tb modes" role="group" id="modes">
+    <button type="button" data-m="l" data-i="landscape"><span data-t="land"></span></button>
+    <button type="button" data-m="p" data-i="portrait"><span data-t="port"></span></button>
+    <button type="button" data-m="r" data-i="book"><span data-t="roco"></span></button>
+  </div>
   <div class="tb">
     <button type="button" class="main" id="add" data-i="imagePlus"><span data-t="addPhotos"></span></button>
     <button type="button" class="icon" id="tpage" data-i="sliders" data-l="pageSet" aria-expanded="false" aria-controls="ppage"></button>
@@ -128,7 +136,6 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
     <div class="push"><button type="button" class="icon" id="ptest" data-i="ruler" data-l="ptest"></button><button type="button" class="main" id="print" data-i="printer"><span data-t="print"></span></button></div>
   </div>
   <div class="panel" id="ppage" hidden>
-    <label><span data-t="ori"></span><select id="ori"><option value="l" data-t="land"></option><option value="p" data-t="port"></option></select></label>
     <label><span data-t="pw"></span><input type="number" id="w" value="145" min="50" max="148" step="0.5"></label>
     <label><span data-t="ph"></span><input type="number" id="h" value="200" min="50" max="210" step="0.5"></label>
     <label><span data-t="per"></span><select id="per"></select></label>
@@ -153,8 +160,9 @@ header input[type=range]{width:130px;height:40px;accent-color:#1f5a4b;margin:0}
 <input type="file" id="file" accept="image/*" multiple hidden>
 <script>
 const $=s=>document.querySelector(s), BLEED=2;
-let ORI='l',A4W=297,A4H=210,NP=2; // paper direction, its size in mm, album pages on one sheet
-let W=145,H=200,B=6,G=3,PER=3,tray=[],target=null,sel=null,swapping=false;
+let MODE='l',A4W=297,A4H=210,NP=1; // l, p = collage on a whole A4 page; r = two album pages to cut out
+let ROCO=[145,200]; // size of one cut-out page for the Roco album
+let W=297,H=210,B=6,G=3,PER=3,tray=[],target=null,sel=null,swapping=false;
 /* ---- languages: [English, Arabic] ---- */
 const TEXT={
  albumName:["Album name","اسم الألبوم"],
@@ -250,10 +258,11 @@ const TEXT={
  sCant:["This browser cannot keep your album by itself. Use Save project before you close.","هذا المتصفح لا يحتفظ بالألبوم تلقائيًا. استخدم حفظ المشروع قبل الإغلاق."],
  myAlbum:["My album","ألبومي"],
  pageSet:["Page settings","إعدادات الصفحة"],
- ori:["Paper direction","اتجاه الورقة"],
- land:["Landscape, 2 pages","بالعرض (صفحتان)"],
- port:["Portrait, 1 page","بالطول (صفحة واحدة)"],
- mReady1:["One {0} mm page on A4 portrait. Drag a photo to move it, click it for more options.","صفحة واحدة بمقاس {0} مم على ورقة A4 بالطول. اسحب الصورة لتحريكها، واضغط عليها لباقي الخيارات."],
+ land:["A4 landscape","A4 بالعرض"],
+ port:["A4 portrait","A4 بالطول"],
+ roco:["Roco album 210 × 225 mm","ألبوم روكو 210 × 225 مم"],
+ modes:["Page type","نوع الصفحة"],
+ mReady1:["Collage on a full A4 page ({0} mm). Drag a photo to move it, click it for more options.","كولاج على صفحة A4 كاملة ({0} مم). اسحب الصورة لتحريكها، واضغط عليها لباقي الخيارات."],
  dateSet:["Date and time","التاريخ والوقت"],
  title:["Collage pages on A4","قوالب كولاج على A4"]
 };
@@ -283,7 +292,10 @@ const ICONS={
  eraser:'M7 20h13M4 15l9-10 7 6-8 9H8zM9 10l7 6',
  grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
  x:'M6 6l12 12M18 6L6 18',
- plus:'M12 5v14M5 12h14'
+ plus:'M12 5v14M5 12h14',
+ landscape:'M3 6h18v12H3z',
+ portrait:'M6 3h12v18H6z',
+ book:'M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1c2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14'
 };
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 function label(b,text){b.setAttribute('aria-label',text);b.dataset.tip=text}
@@ -303,6 +315,7 @@ function setLang(l){
 function applyLang(){
   const r=document.documentElement;r.lang=LANG;r.dir=LANG=='ar'?'rtl':'ltr';document.title=T('title');
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  $('#modes').setAttribute('aria-label',T('modes'));
   document.querySelectorAll('[data-l]').forEach(e=>label(e,T(e.dataset.l)));
   $('#name').setAttribute('aria-label',T('albumName'));
   const b=$('#lang');b.querySelector('span').textContent=LANG=='ar'?'English':'العربية';b.lang=LANG=='ar'?'en':'ar';
@@ -326,22 +339,26 @@ function cells(spec){ // unit square rectangles
 }
 const newPage=()=>({photos:[null],spec:SPECS[1][0],auto:true});
 function newSheet(){return{wide:false,pages:Array.from({length:NP},newPage)}}
-const maxSize=()=>ORI=='p'?[210,297]:[148,210];
-function paper(o){
-  ORI=o=='p'?'p':'l';[A4W,A4H,NP]=ORI=='p'?[210,297,1]:[297,210,2];
-  $('#paper').textContent=`@page{size:A4 ${ORI=='p'?'portrait':'landscape'};margin:0}`;
+const maxSize=()=>[148,210];
+function paper(m){
+  MODE=m=='p'||m=='r'?m:'l';[A4W,A4H,NP]=MODE=='p'?[210,297,1]:[297,210,MODE=='r'?2:1];
+  [W,H]=MODE=='r'?ROCO:[A4W,A4H];
+  $('#paper').textContent=`@page{size:A4 ${MODE=='p'?'portrait':'landscape'};margin:0}`;
   const r=document.documentElement.style;r.setProperty('--sw',A4W);r.setProperty('--sh',A4H);
-  [['#w',0],['#h',1]].forEach(([id,i])=>$(id).max=maxSize()[i]);
-  $('#ori').value=ORI;
+  $('#w').value=W;$('#h').value=H;
+  for(const id of ['#w','#h','#cut'])$(id).closest('label').hidden=MODE!='r';
+  $('#ptest').hidden=MODE!='r';
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==MODE));
 }
-/* change direction and keep every page's photos and layout */
-function turn(o){
+/* change page type, keeping the photos of each page. layouts the user did not pick are fitted again */
+function turn(m){
+  if(m==MODE)return;
   const pages=sheets.flatMap(s=>s.pages).filter(p=>p.photos.some(Boolean));
-  paper(o);sel=null;swapping=false;note=null;
-  const [mw,mh]=maxSize();W=Math.min(W,mw);H=Math.min(H,mh);$('#w').value=W;$('#h').value=H;
+  paper(m);sel=null;swapping=false;note=null;
   sheets=[];
   for(let i=0;i<pages.length;i+=NP){const sh=newSheet();pages.slice(i,i+NP).forEach((p,j)=>sh.pages[j]=p);sheets.push(sh)}
   if(!sheets.length)sheets=[newSheet()];
+  for(const sh of sheets)sh.pages.forEach((pg,i)=>{if(pg.auto)bestFit(sh,i);else pg.photos.forEach(reset)});
   scale();render();
 }
 let sheets=[newSheet()];
@@ -351,7 +368,7 @@ function btn(txt,fn,label){const b=el('button','',txt);b.type='button';b.onclick
 function put(e,x,y,w,h){Object.assign(e.style,{left:u(x),top:u(y),width:u(w),height:u(h)})}
 
 function scale(){
-  const px=Math.min(ORI=='p'?760:1120,document.documentElement.clientWidth-32)/A4W;
+  const px=Math.min(MODE=='p'?760:1120,document.documentElement.clientWidth-32)/A4W;
   document.documentElement.style.setProperty('--u',px+'px');
 }
 const unit=()=>parseFloat(document.documentElement.style.getPropertyValue('--u'));
@@ -495,7 +512,7 @@ function setWide(sh){
   sh.pages.forEach((pg,i)=>{const a=i?ph.slice(half):ph.slice(0,half);if(a.length){pg.photos=a;pg.spec=SPECS[a.length][0];pg.auto=false;bestFit(sh,i)}});
 }
 function cuts(sheet,wide){
-  if($('#cut').value=='0')return;
+  if(MODE!='r'||$('#cut').value=='0')return;
   const ox=(A4W-NP*W)/2, oy=(A4H-H)/2, t=.2;
   const add=(x,y,w,h)=>{const c=el('div','cut');put(c,x,y,w,h);sheet.append(c)};
   // lines sit just outside the page and run to the paper edge, so a ruler can line up with them
@@ -567,7 +584,7 @@ function pageControls(sh,i,name){
   r1.append(lab,best,mix);
   SPECS[n].forEach((spec,q)=>{
     const b=btn('',()=>{pg.auto=false;pg.spec=spec;pg.photos.forEach(reset);render()},T('aLayout',q+1,SPECS[n].length,name));
-    b.className='lay'+(sh.wide?' w':'');b.setAttribute('aria-pressed',spec==pg.spec);
+    b.className='lay'+(sh.wide||MODE=='l'?' w':'');b.setAttribute('aria-pressed',spec==pg.spec);
     cells(spec).forEach(([x,y,w,h])=>{const e=el('i');Object.assign(e.style,{left:8+x*84+'%',top:8+y*84+'%',width:`calc(${w*84}% - 2px)`,height:`calc(${h*84}% - 2px)`});b.append(e)});
     r2.append(b);
   });
@@ -623,9 +640,9 @@ function status(){
   touch();
   const miss=DF||TF?sheets.flatMap(s=>s.pages.flatMap(p=>p.photos)).filter(p=>p&&!p[dateKey(p)]&&!p.hide).length:0;
   const ox=(A4W-NP*W)/2, oy=(A4H-H)/2, e=$('#msg');
-  const tight=Math.min(ox,oy)<3;
+  const edge=MODE=='r'?Math.min(ox,oy):B,tight=edge<3;
   e.className=note||tight?'bad':'';
-  e.textContent=note?T(...note):swapping?T('mSwap'):miss?T(SRC=='mod'?'mNoMod':'mNoTaken',miss):tight?T('mTight',Math.min(ox,oy).toFixed(1)):T(NP==1?'mReady1':'mReady',mm2());
+  e.textContent=note?T(...note):swapping?T('mSwap'):miss?T(SRC=='mod'?'mNoMod':'mNoTaken',miss):tight?T('mTight',edge.toFixed(1)):T(NP==1?'mReady1':'mReady',mm2());
   $('#print').disabled=!sheets.some(s=>s.pages.some(p=>p.photos.some(Boolean)));
 }
 async function load(files){
@@ -687,11 +704,11 @@ $('#per').onchange=e=>{ // lay every photo out again, in order
   tray=[];sheets=[newSheet()];pour(all);render()};
 for(const [id,i] of [['w',0],['h',1]])$('#'+id).onchange=e=>{
   const v=Math.max(50,Math.min(maxSize()[i],parseFloat(e.target.value)||50));e.target.value=v;
-  if(id=='w')W=v;else H=v;note=null;render()};
+  if(id=='w')W=v;else H=v;ROCO=[W,H];note=null;render()};
 $('#b').oninput=e=>{B=+e.target.value;$('#bo').textContent=B;render()};
 $('#g').oninput=e=>{G=+e.target.value;$('#go').textContent=G;render()};
 $('#cut').onchange=render;
-$('#ori').onchange=e=>turn(e.target.value);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>turn(b.dataset.m));
 const now=new Date(),sample={y:now.getFullYear(),mo:now.getMonth()+1,d:now.getDate(),h:14,mi:5,s:9};
 DATES.forEach((f,q)=>$('#dfmt').add(new Option(f?iso(f(sample)):'',q)));
 TIMES.forEach((f,q)=>$('#tfmt').add(new Option(f?iso(f(sample)):'',q)));
@@ -719,7 +736,7 @@ const every=()=>sheets.flatMap(s=>s.pages.flatMap(p=>p.photos)).filter(Boolean).
 function snapshot(){
   const photos={};
   for(const p of every())photos[p.id]={nw:p.nw,nh:p.nh,x:p.x,y:p.y,zoom:p.zoom,rot:p.rot,fill:p.fill,date:p.date||null,mod:p.mod||null,hide:!!p.hide,type:p.blob.type,size:p.blob.size};
-  return{v:1,name:$('#name').value,ORI,W,H,B,G,PER,cut:$('#cut').value,SRC,DF,TF,LOOK,POS,SIZE,photos,tray:tray.map(p=>p.id),
+  return{v:1,name:$('#name').value,MODE,ROCO,W,H,B,G,PER,cut:$('#cut').value,SRC,DF,TF,LOOK,POS,SIZE,photos,tray:tray.map(p=>p.id),
     sheets:sheets.map(s=>({wide:s.wide,pages:s.pages.map(p=>({spec:p.spec,auto:p.auto,photos:p.photos.map(q=>q&&q.id)}))}))};
 }
 function restore(o,blobs){
@@ -731,9 +748,11 @@ function restore(o,blobs){
   const old=every(),tr=o.tray.map(get).filter(Boolean);
   sheets=sh.length?sh:[newSheet()];tray=tr;sel=null;swapping=false;target=null;note=null;
   old.forEach(p=>URL.revokeObjectURL(p.url));
-  paper(o.ORI);scale();
-  ({W,H,B,G,PER,SRC='taken',DF,TF,LOOK,POS,SIZE}=o);
-  for(const [id,v] of Object.entries({name:o.name,w:W,h:H,b:B,g:G,per:PER,cut:o.cut,src:SRC,dfmt:DF,tfmt:TF,look:LOOK,pos:POS,size:SIZE}))$('#'+id).value=v;
+  ({B,G,PER,SRC='taken',DF,TF,LOOK,POS,SIZE}=o);
+  // projects saved before page types existed were the two-page album, unless saved as portrait
+  const mode=o.MODE||(o.ORI=='p'?'p':'r');
+  ROCO=o.ROCO||(mode=='r'?[o.W,o.H]:[145,200]);paper(mode);scale();
+  for(const [id,v] of Object.entries({name:o.name,b:B,g:G,per:PER,cut:o.cut,src:SRC,dfmt:DF,tfmt:TF,look:LOOK,pos:POS,size:SIZE}))$('#'+id).value=v;
   $('#bo').textContent=B;$('#go').textContent=G;$('#so').textContent=SIZE;
   render();
 }
@@ -802,7 +821,7 @@ addEventListener('beforeunload',e=>{
   if(hasPhotos()&&JSON.stringify(snapshot())!=lastAuto&&JSON.stringify(snapshot())!=lastFile){if(db)autosave();e.preventDefault();e.returnValue=''}});
 $('#lang').onclick=()=>setLang(LANG=='ar'?'en':'ar');
 async function start(){
-  applyLang();$('#name').value=T('myAlbum');scale();render();
+  paper(MODE);applyLang();$('#name').value=T('myAlbum');scale();render();
   try{
     // only one open tab may keep the album, so two tabs cannot overwrite each other
     if(navigator.locks&&!await new Promise(ok=>navigator.locks.request('album-tool',{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(()=>{})})))
